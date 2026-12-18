@@ -11,10 +11,19 @@ document.addEventListener("DOMContentLoaded", () => {
   // mobile menu
   const burger = document.querySelector(".burger");
   const menu = document.querySelector(".menu");
-  if (burger) burger.addEventListener("click", () => {
-    menu.classList.toggle("open");
-    burger.setAttribute("aria-expanded", menu.classList.contains("open"));
-  });
+  const setMenu = open => {
+    menu.classList.toggle("open", open);
+    document.body.classList.toggle("menu-open", open);
+    burger.setAttribute("aria-expanded", open);
+    burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  };
+  if (burger) {
+    burger.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
+    menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+      if (!a.parentElement.classList.contains("has-drop")) setMenu(false);
+    }));
+    window.addEventListener("resize", () => { if (window.innerWidth > 900) setMenu(false); });
+  }
   document.querySelectorAll(".has-drop > a").forEach(a => a.addEventListener("click", e => {
     if (window.innerWidth <= 900) { e.preventDefault(); a.parentElement.classList.toggle("open"); }
   }));
